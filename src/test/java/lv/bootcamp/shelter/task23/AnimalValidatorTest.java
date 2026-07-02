@@ -1,5 +1,6 @@
 package lv.bootcamp.shelter.task23;
 
+import lv.bootcamp.shelter.model.Animal;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -9,15 +10,22 @@ import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.NullAndEmptySource;
 import org.junit.jupiter.params.provider.ValueSource;
 
+import java.time.LocalDate;
+import java.time.Month;
+import java.util.Date;
+
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
 /**
  * Tasks 2 & 3: Parameterized tests and exception tests
- *
+ * <p>
  * Practice:
  * - @ParameterizedTest with @CsvSource
  * - @ValueSource and @NullAndEmptySource
  * - assertThrows with message checks
  * - AssertJ assertThatThrownBy
- *
+ * <p>
  * Instructions:
  * Write tests for AnimalValidator. Each TODO describes one test to write.
  */
@@ -41,8 +49,7 @@ class AnimalValidatorTest {
         @ValueSource(strings = {"Buddy", "Luna", "Mr. Whiskers", "X"})
         @DisplayName("accepts valid names")
         void shouldAcceptValidNames(String name) {
-            // TODO: Call validator.validateName(name) — it should NOT throw
-            // Hint: use assertDoesNotThrow(() -> validator.validateName(name))
+            assertDoesNotThrow(() -> validator.validateName(name));
         }
 
         @ParameterizedTest
@@ -50,16 +57,18 @@ class AnimalValidatorTest {
         @ValueSource(strings = {"   ", "\t", "\n"})
         @DisplayName("rejects blank or null names")
         void shouldRejectBlankNames(String name) {
-            // TODO: Verify that validateName throws IllegalArgumentException
-            // TODO: Check the message contains "must not be blank"
+            assertThrows(IllegalArgumentException.class, () -> validator.validateName(name));
+            assertThrows(IllegalArgumentException.class, () -> validator.validateName(name), "must not be blank");
         }
 
         @Test
         @DisplayName("rejects name longer than 100 characters")
         void shouldRejectOverlyLongName() {
-            // TODO: Create a string longer than 100 characters
-            // TODO: Verify that validateName throws IllegalArgumentException
-            // TODO: Check the message contains "100 characters"
+            String longName = "a".repeat(101);
+
+            assertThrows(IllegalArgumentException.class, () -> validator.validateName(longName));
+            assertThrows(IllegalArgumentException.class, () -> validator.validateName(longName), "100 characters");
+
         }
     }
 
@@ -76,7 +85,7 @@ class AnimalValidatorTest {
         })
         @DisplayName("accepts valid ages")
         void shouldAcceptValidAges(int age) {
-            // TODO: Call validator.validateAge(age) — it should NOT throw
+            assertDoesNotThrow(() -> validator.validateAge(age));
         }
 
         @ParameterizedTest
@@ -88,8 +97,8 @@ class AnimalValidatorTest {
         })
         @DisplayName("rejects invalid ages with correct message")
         void shouldRejectInvalidAges(int age, String expectedMessagePart) {
-            // TODO: Verify that validateAge(age) throws IllegalArgumentException
-            // TODO: Check that the exception message contains expectedMessagePart
+            assertThrows(IllegalArgumentException.class, () -> validator.validateAge(age));
+            assertThrows(IllegalArgumentException.class, () -> validator.validateAge(age), expectedMessagePart);
         }
     }
 
@@ -102,37 +111,40 @@ class AnimalValidatorTest {
         @Test
         @DisplayName("throws NullPointerException for null animal")
         void shouldThrowForNullAnimal() {
-            // TODO: Call validator.validate(null)
-            // TODO: Verify it throws NullPointerException
-            // TODO: Check message contains "must not be null"
+            assertThrows(NullPointerException.class, () -> validator.validate(null));
+            assertThrows(NullPointerException.class, () -> validator.validate(null), "must not be null");
         }
 
         @Test
         @DisplayName("throws for animal with blank name")
         void shouldThrowForBlankName() {
-            // TODO: Create an Animal with blank name
-            // TODO: Verify validate() throws IllegalArgumentException
+            Animal animal = new Animal("", "Dog", 3, true, LocalDate.of(2024, Month.JANUARY, 1));
+
+            assertThrows(IllegalArgumentException.class, () -> validator.validate(animal));
         }
 
         @Test
         @DisplayName("throws for animal with blank species")
         void shouldThrowForBlankSpecies() {
-            // TODO: Create an Animal with valid name but blank species
-            // TODO: Verify validate() throws IllegalArgumentException
+            Animal animal = new Animal("Buddy", "", 3, true, LocalDate.of(2024, Month.JANUARY, 1));
+
+            assertThrows(IllegalArgumentException.class, () -> validator.validate(animal));
         }
 
         @Test
         @DisplayName("throws for animal with negative age")
         void shouldThrowForNegativeAge() {
-            // TODO: Create an Animal with negative age
-            // TODO: Verify validate() throws IllegalArgumentException
+            Animal animal = new Animal("Buddy", "Dog", -1, true, LocalDate.of(2024, Month.JANUARY, 1));
+
+            assertThrows(IllegalArgumentException.class, () -> validator.validate(animal));
         }
 
         @Test
         @DisplayName("does not throw for fully valid animal")
         void shouldPassForValidAnimal() {
-            // TODO: Create a valid Animal (name="Buddy", species="Dog", age=3, vaccinated=true, date=today)
-            // TODO: Call validate() and verify no exception is thrown
+            Animal animal = new Animal("Buddy", "Dog", 3, true, LocalDate.of(2024, Month.JANUARY, 1));
+
+            assertDoesNotThrow(() -> validator.validate(animal));
         }
     }
 }
