@@ -1,0 +1,12 @@
+  if (animals == null) {
+            return List.of();
+        }
+
+in AnimalSorter.java is not tested for several methods. I believe it would be beneficial to cover this, or even better, create a separate reusable method and write tests for it.
+
+
+  if (name.isEmpty() || species.isEmpty()) {
+            return Optional.empty();
+        }
+
+and similar code that returns Optional.empty() in AnimalCsvParser.Java is not covered. It should be, because these are edge cases.
